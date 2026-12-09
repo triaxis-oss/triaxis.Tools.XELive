@@ -17,7 +17,7 @@ namespace XELive
         [Option("--show-transaction-ids", "-t", Description = "Show transaction IDs in the output")]
         public bool? ShowTransactionIds { get; set; }
 
-        [Option("--only-database")]
+        [Option("--only-database", "-D", Description = "Show only events in databases matching this name or LIKE pattern")]
         public IEnumerable<string> OnlyDatabases { get; set; } = Enumerable.Empty<string>();
         [Option("--only-user")]
         public IEnumerable<string> OnlyUsers { get; set; } = Enumerable.Empty<string>();
@@ -26,7 +26,7 @@ namespace XELive
         [Option("--only-prefix")]
         public IEnumerable<string> OnlyPrefixes { get; set; } = Enumerable.Empty<string>();
 
-        [Option("--ignore-database")]
+        [Option("--ignore-database", Description = "Hide events in databases matching this name or LIKE pattern")]
         public IEnumerable<string> IgnoreDatabases { get; set; } = Enumerable.Empty<string>();
         [Option("--ignore-user")]
         public IEnumerable<string> IgnoreUsers { get; set; } = Enumerable.Empty<string>();

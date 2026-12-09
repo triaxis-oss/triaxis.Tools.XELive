@@ -28,14 +28,14 @@ lists are collapsed to `*`. Events that wrote to the database are highlighted.
 |---|---|
 | `-p`, `--profile <name>` | Profile to use (see Profiles below) |
 | `--connection-string <cs>` | Connection string override |
-| `-q`, `--query <expr>` | Filter applied by the server to each event, e.g. `"WHERE database_name LIKE 'MyDb%'"` |
+| `-q`, `--query <expr>` | Filter applied by the server to each event, e.g. `"client_app_name LIKE 'MyApp%'"` |
 | `--procedure-statements` | Include individual stored procedure statements |
 | `-t`, `--show-transaction-ids` | Show transaction IDs |
-| `--only-database <db>` | Show only events in this database |
+| `-D`, `--only-database <db>` | Show only events in databases matching this name or `LIKE` pattern, e.g. `MyDb%` |
 | `--only-user <user>` | Show only events of this Windows user |
 | `--only-statement <stmt>` | Show only this exact statement |
 | `--only-prefix <prefix>` | Show only statements starting with this prefix |
-| `--ignore-database <db>` | Hide events in this database |
+| `--ignore-database <db>` | Hide events in databases matching this name or `LIKE` pattern |
 | `--ignore-user <user>` | Hide events of this Windows user |
 | `--ignore-statement <stmt>` | Hide this exact statement |
 | `--ignore-prefix <prefix>` | Hide statements starting with this prefix |

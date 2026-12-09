@@ -14,20 +14,18 @@ namespace XELive
     class XEStreamer
     {
         Profile _profile;
-        HashSet<string> _onlyDatabases, _onlyUsers, _onlyStatements, _onlyPrefixes;
-        HashSet<string> _ignoredDatabases, _ignoredUsers, _ignoredStatements, _ignoredPrefixes;
+        HashSet<string> _onlyUsers, _onlyStatements, _onlyPrefixes;
+        HashSet<string> _ignoredUsers, _ignoredStatements, _ignoredPrefixes;
         Dictionary<long, IXEvent> _transactions;
 
         public XEStreamer(Profile profile)
         {
             _profile = profile;
 
-            _onlyDatabases = CreateFilterSet(profile.OnlyDatabases);
             _onlyUsers = CreateFilterSet(profile.OnlyUsers);
             _onlyStatements = CreateFilterSet(profile.OnlyStatements);
             _onlyPrefixes = CreateFilterSet(profile.OnlyPrefixes);
 
-            _ignoredDatabases = CreateFilterSet(profile.IgnoreDatabases);
             _ignoredUsers = CreateFilterSet(profile.IgnoreUsers);
             _ignoredStatements = CreateFilterSet(profile.IgnoreStatements);
             _ignoredPrefixes = CreateFilterSet(profile.IgnorePrefixes);
@@ -105,8 +103,28 @@ namespace XELive
                     }
                 }
 
+                static string DatabaseLike(string pattern) => $"sqlserver.database_name LIKE N'{pattern.Replace("'", "''")}'";
+
+                IEnumerable<string> PredicateList()
+                {
+                    if (_profile.OnlyDatabases.Any())
+                    {
+                        yield return $"({string.Join(" OR ", _profile.OnlyDatabases.Select(DatabaseLike))})";
+                    }
+                    foreach (var db in _profile.IgnoreDatabases)
+                    {
+                        yield return $"NOT ({DatabaseLike(db)})";
+                    }
+                    if (!string.IsNullOrWhiteSpace(query))
+                    {
+                        yield return $"({Regex.Replace(query, @"^\s*WHERE\b", "", RegexOptions.IgnoreCase)})";
+                    }
+                }
+
                 var actions = string.Join(",", ActionList().Select(s => "sqlserver." + s));
-                var events = string.Join(",", EventList().Select(s => $"ADD EVENT sqlserver.{s} (ACTION({actions}) {query})"));
+                var predicates = string.Join(" AND ", PredicateList());
+                var where = predicates.Length > 0 ? " WHERE " + predicates : "";
+                var events = string.Join(",", EventList().Select(s => $"ADD EVENT sqlserver.{s} (ACTION({actions}){where})"));
 
                 Console.WriteLine($"Creating session {Output.Green(id)} {Output.Yellow(actions)}");
                 await sql.ExecuteAsync($@"CREATE EVENT SESSION [{id}] ON SERVER {events}
@@ -205,9 +223,6 @@ namespace XELive
 
             if (e.Actions.TryGetValue("database_name", out var oDB) && oDB is string db)
             {
-                if (_ignoredDatabases?.Contains(db) == true || _onlyDatabases?.Contains(db) == false)
-                    return null;
-
                 dbName = db;
             }
 
