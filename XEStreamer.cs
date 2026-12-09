@@ -418,9 +418,9 @@ namespace XELive
         }
 
         const string s_rexFragAlias = @"(\s+AS\s+[[\]\w+]+)?";
-        const string s_rexFragColumn = @$"(?<table>[[\]\w.]+)\.[[\]\w]+{s_rexFragAlias}";
+        const string s_rexFragColumn = @$"(?<column>(?<table>[[\]\w.]+\.)[[\]\w]+{s_rexFragAlias})";
         // unqualified columns must be bracketed, so literals and keywords (SELECT 1, SELECT NULL AS ...) don't collapse
-        const string s_rexFragBareColumn = @$"\[[^\]]+\]{s_rexFragAlias}";
+        const string s_rexFragBareColumn = @$"(?<column>(?<table>)\[[^\]]+\]{s_rexFragAlias})";
         static readonly Regex s_rexSelect = new Regex(@$"(?<select>SELECT(\s+(TOP\s*\S+|DISTINCT))?)\s+
         ({s_rexFragColumn}(,\s+{s_rexFragColumn})* | {s_rexFragBareColumn}(,\s+{s_rexFragBareColumn})*)
         \s+(?<from>FROM)",
@@ -429,12 +429,13 @@ namespace XELive
         string CollapseSelects(string stmt)
             => s_rexSelect.Replace(stmt, m =>
             {
-                var columns = m.Groups["table"].Success
-                    ? string.Join(", ", m.Groups["table"].Captures
-                        .GroupBy(c => c.Value)
-                        .Select(g => $"{g.Key}.{Output.Dim("*")}"))
-                    : Output.Dim("*");
-                return m.Groups["select"] + " " + columns + " " + m.Groups["from"];
+                var columns = m.Groups["table"].Captures.Zip(m.Groups["column"].Captures, (t, c) => (table: t.Value, text: c.Value)).ToList();
+                var collapsed = columns.GroupBy(c => c.table).Where(g => g.Count() > 3).Select(g => g.Key).ToHashSet();
+                var shown = new HashSet<string>();
+                var list = columns
+                    .Where(c => !collapsed.Contains(c.table) || shown.Add(c.table))
+                    .Select(c => collapsed.Contains(c.table) ? c.table + Output.Dim("*") : c.text);
+                return m.Groups["select"] + " " + string.Join(", ", list) + " " + m.Groups["from"];
             });
     }
 }
