@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CommandLine;
+using triaxis.CommandLine;
 
 namespace XELive
 {
@@ -10,27 +10,29 @@ namespace XELive
         public string Name { get; set; }
         public bool IsDefault { get; set; }
         public string InheritFrom { get; set; }
-        [Option("connection-string", HelpText = "Connection string override")]
+        [Option("--connection-string", Description = "Connection string override")]
         public string ConnectionString { get; set; }
+        [Option("--procedure-statements", Description = "Include individual stored procedure statements in the output")]
         public bool? IndividualStatements { get; set; }
+        [Option("--show-transaction-ids", "-t", Description = "Show transaction IDs in the output")]
         public bool? ShowTransactionIds { get; set; }
 
-        [Option("only-database")]
+        [Option("--only-database")]
         public IEnumerable<string> OnlyDatabases { get; set; } = Enumerable.Empty<string>();
-        [Option("only-user")]
+        [Option("--only-user")]
         public IEnumerable<string> OnlyUsers { get; set; } = Enumerable.Empty<string>();
-        [Option("only-statement")]
+        [Option("--only-statement")]
         public IEnumerable<string> OnlyStatements { get; set; } = Enumerable.Empty<string>();
-        [Option("only-prefix")]
+        [Option("--only-prefix")]
         public IEnumerable<string> OnlyPrefixes { get; set; } = Enumerable.Empty<string>();
 
-        [Option("ignore-database")]
+        [Option("--ignore-database")]
         public IEnumerable<string> IgnoreDatabases { get; set; } = Enumerable.Empty<string>();
-        [Option("ignore-user")]
+        [Option("--ignore-user")]
         public IEnumerable<string> IgnoreUsers { get; set; } = Enumerable.Empty<string>();
-        [Option("ignore-statement")]
+        [Option("--ignore-statement")]
         public IEnumerable<string> IgnoreStatements { get; set; } = Enumerable.Empty<string>();
-        [Option("ignore-prefix")]
+        [Option("--ignore-prefix")]
         public IEnumerable<string> IgnorePrefixes { get; set; } = Enumerable.Empty<string>();
 
         public static Profile Combine(Profile p1, Profile p2)
