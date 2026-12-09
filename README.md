@@ -72,6 +72,26 @@ A profile takes the connection string and flags (`individualStatements`, `showTr
 (`onlyDatabases`, `onlyUsers`, `onlyStatements`, `onlyPrefixes`, `ignoreDatabases`, `ignoreUsers`,
 `ignoreStatements`, `ignorePrefixes`) to the inherited ones.
 
+### Managing profiles
+
+| Command | Description |
+|---|---|
+| `XELive profile ls` | List profiles; `-o wide` adds the file each comes from |
+| `XELive profile show [name]` | Show the settings a profile runs with, inheritance applied; the default profile if no name is given |
+| `XELive profile set <name> [options]` | Create a profile in `~/.xelive.json`, or change its settings |
+| `XELive profile unset <name> <setting>...` | Remove settings from a profile, named as in the file, e.g. `onlyDatabases` |
+| `XELive profile rm <name>` | Remove a profile from `~/.xelive.json` |
+
+`set` takes the same options as XELive itself, plus `--inherit-from <profile>` and `--default`,
+which makes the profile the one used when `--profile` is not given. A filter option replaces the
+profile's list of that filter. Setting a built-in profile copies it to `~/.xelive.json` first.
+
+```
+XELive profile set dev --connection-string "Server=dev;Integrated Security=true" --ignore-database msdb --default
+```
+
+`ls` and `show` mask passwords, and print `-o json` or `-o yaml` as well as a table.
+
 ## License
 
 This package is licensed under the [MIT License](https://github.com/triaxis-oss/triaxis.Tools.XELive/blob/master/LICENSE.txt)
