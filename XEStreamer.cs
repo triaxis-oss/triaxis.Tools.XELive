@@ -402,21 +402,24 @@ namespace XELive
             return sb.ToString();
         }
 
-        // regex fragment for a single fully qualified SELECT column with optional alias
-        const string s_rexFragColumn = @"((?<table>[[\]\w_.]+)\.(?<column>[[\]\w_]+)(\s+AS\s+(?<alias>[[\]\w_+]+))?)";
+        const string s_rexFragAlias = @"(\s+AS\s+[[\]\w+]+)?";
+        const string s_rexFragColumn = @$"(?<table>[[\]\w.]+)\.[[\]\w]+{s_rexFragAlias}";
+        // unqualified columns must be bracketed, so literals and keywords (SELECT 1, SELECT NULL AS ...) don't collapse
+        const string s_rexFragBareColumn = @$"\[[^\]]+\]{s_rexFragAlias}";
         static readonly Regex s_rexSelect = new Regex(@$"(?<select>SELECT(\s+(TOP\s*\S+|DISTINCT))?)\s+
-        ({s_rexFragColumn})(,\s+{s_rexFragColumn})*
+        ({s_rexFragColumn}(,\s+{s_rexFragColumn})* | {s_rexFragBareColumn}(,\s+{s_rexFragBareColumn})*)
         \s+(?<from>FROM)",
             RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture | RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace | RegexOptions.Singleline);
 
         string CollapseSelects(string stmt)
             => s_rexSelect.Replace(stmt, m =>
             {
-                return m.Groups["select"] + " " + string.Join(", ",
-                    m.Groups["table"].Captures
+                var columns = m.Groups["table"].Success
+                    ? string.Join(", ", m.Groups["table"].Captures
                         .GroupBy(c => c.Value)
-                        .Select(g => $"{g.Key}.{Output.Dim("*")}")
-                    ) + " " + m.Groups["from"];
+                        .Select(g => $"{g.Key}.{Output.Dim("*")}"))
+                    : Output.Dim("*");
+                return m.Groups["select"] + " " + columns + " " + m.Groups["from"];
             });
     }
 }
