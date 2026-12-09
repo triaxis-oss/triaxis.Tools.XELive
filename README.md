@@ -21,8 +21,9 @@ XELive [options]
 Press `Q`, `Esc` or `Ctrl+C` to stop; the event session is torn down before XELive exits.
 
 Each event prints as one line with its time, event name, duration, database and statement.
-Parameters of `sp_executesql` calls are substituted into the statement, and long `SELECT` column
-lists are collapsed to `*`. Events that wrote to the database are highlighted.
+Parameters of `sp_executesql` calls are substituted into the statement, and the columns a `SELECT`
+reads from a table are collapsed to `*` when there are more than three. Events that wrote to the
+database are highlighted.
 
 | Option | Description |
 |---|---|
