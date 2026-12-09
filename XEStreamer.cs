@@ -427,7 +427,13 @@ namespace XELive
             RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture | RegexOptions.IgnoreCase | RegexOptions.IgnorePatternWhitespace | RegexOptions.Singleline);
 
         string CollapseSelects(string stmt)
-            => s_rexSelect.Replace(stmt, m =>
+        {
+            if (_profile.NoCollapse ?? false)
+            {
+                return stmt;
+            }
+
+            return s_rexSelect.Replace(stmt, m =>
             {
                 var columns = m.Groups["table"].Captures.Zip(m.Groups["column"].Captures, (t, c) => (table: t.Value, text: c.Value)).ToList();
                 var collapsed = columns.GroupBy(c => c.table).Where(g => g.Count() > 3).Select(g => g.Key).ToHashSet();
@@ -437,5 +443,6 @@ namespace XELive
                     .Select(c => collapsed.Contains(c.table) ? c.table + Output.Dim("*") : c.text);
                 return m.Groups["select"] + " " + string.Join(", ", list) + " " + m.Groups["from"];
             });
+        }
     }
 }

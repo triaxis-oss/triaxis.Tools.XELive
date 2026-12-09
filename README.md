@@ -32,6 +32,7 @@ database are highlighted.
 | `-q`, `--query <expr>` | Filter applied by the server to each event, e.g. `"client_app_name LIKE 'MyApp%'"` |
 | `--procedure-statements` | Include individual stored procedure statements |
 | `-t`, `--show-transaction-ids` | Show transaction IDs |
+| `-C`, `--no-collapse` | Show `SELECT` column lists in full |
 | `-D`, `--only-database <db>` | Show only events in databases matching this name or `LIKE` pattern, e.g. `MyDb%` |
 | `--only-user <user>` | Show only events of this Windows user |
 | `--only-statement <stmt>` | Show only this exact statement |
@@ -66,9 +67,9 @@ integrated security.
 }
 ```
 
-A profile takes the connection string and flags (`individualStatements`, `showTransactionIds`) of
-the one it inherits from unless it sets its own, and adds its filter lists (`onlyDatabases`,
-`onlyUsers`, `onlyStatements`, `onlyPrefixes`, `ignoreDatabases`, `ignoreUsers`,
+A profile takes the connection string and flags (`individualStatements`, `showTransactionIds`,
+`noCollapse`) of the one it inherits from unless it sets its own, and adds its filter lists
+(`onlyDatabases`, `onlyUsers`, `onlyStatements`, `onlyPrefixes`, `ignoreDatabases`, `ignoreUsers`,
 `ignoreStatements`, `ignorePrefixes`) to the inherited ones.
 
 ## License
