@@ -106,7 +106,7 @@ namespace XELive
                 }
 
                 var actions = string.Join(",", ActionList().Select(s => "sqlserver." + s));
-                var events = string.Join(",", EventList().Select(s => $"ADD EVENT sqlserver.{s} (ACTION({actions})) {query}"));
+                var events = string.Join(",", EventList().Select(s => $"ADD EVENT sqlserver.{s} (ACTION({actions}) {query})"));
 
                 Console.WriteLine($"Creating session {Output.Green(id)} {Output.Yellow(actions)}");
                 await sql.ExecuteAsync($@"CREATE EVENT SESSION [{id}] ON SERVER {events}

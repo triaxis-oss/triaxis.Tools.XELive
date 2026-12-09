@@ -28,7 +28,7 @@ lists are collapsed to `*`. Events that wrote to the database are highlighted.
 |---|---|
 | `-p`, `--profile <name>` | Profile to use (see Profiles below) |
 | `--connection-string <cs>` | Connection string override |
-| `-q`, `--query <expr>` | Filtering expression for the events (`WHERE` in `CREATE EVENT SESSION ... ADD EVENT`) |
+| `-q`, `--query <expr>` | Filter applied by the server to each event, e.g. `"WHERE database_name LIKE 'MyDb%'"` |
 | `--procedure-statements` | Include individual stored procedure statements |
 | `-t`, `--show-transaction-ids` | Show transaction IDs |
 | `--only-database <db>` | Show only events in this database |
