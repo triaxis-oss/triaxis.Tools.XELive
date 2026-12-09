@@ -175,7 +175,7 @@ namespace XELive
                         return Task.CompletedTask;
                     }
                 }
-                catch (SqlException e) when (e.ErrorCode == -2146232060) // "A severe error occurred on the current command" - this is what happens when canceling
+                catch (Exception) when (cancellationToken.IsCancellationRequested) // SqlClient reports a cancelled read as SqlException, not only OperationCanceledException
                 {
                 }
                 finally
