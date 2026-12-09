@@ -16,6 +16,8 @@ namespace XELive
         public bool? IndividualStatements { get; set; }
         [Option("--show-transaction-ids", "-t", Description = "Show transaction IDs in the output")]
         public bool? ShowTransactionIds { get; set; }
+        [Option("--no-collapse", "-C", Description = "Show SELECT column lists in full")]
+        public bool? NoCollapse { get; set; }
 
         [Option("--only-database", "-D", Description = "Show only events in databases matching this name or LIKE pattern")]
         public IEnumerable<string> OnlyDatabases { get; set; } = Enumerable.Empty<string>();
@@ -45,6 +47,7 @@ namespace XELive
                 ConnectionString = p2.ConnectionString ?? p1.ConnectionString,
                 IndividualStatements = p2.IndividualStatements ?? p1.IndividualStatements,
                 ShowTransactionIds = p2.ShowTransactionIds ?? p1.ShowTransactionIds,
+                NoCollapse = p2.NoCollapse ?? p1.NoCollapse,
             };
 
             res.OnlyDatabases = p1.OnlyDatabases.Concat(p2.OnlyDatabases);
